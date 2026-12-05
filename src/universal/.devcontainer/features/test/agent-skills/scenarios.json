@@ -6,10 +6,10 @@
         // common-utils:2 provides unzip needed for Chrome for Testing extraction.
         "features": {
             "apt-source": {},
-            "ghcr.nju.edu.cn/devcontainers/features/common-utils:2": {},
+            "ghcr.io/devcontainers/features/common-utils:2": {},
             "utils": {},
             "patch-node": {},
-            "ghcr.nju.edu.cn/devcontainers/features/node:2": {
+            "ghcr.io/devcontainers/features/node:2": {
                 "version": "24",
                 "pnpmVersion": "none",
                 "nodeGypDependencies": false
@@ -22,10 +22,10 @@
         // Keep apt-source before common-utils:2.
         "overrideFeatureInstallOrder": [
             "./apt-source",
-            "ghcr.nju.edu.cn/devcontainers/features/common-utils:2",
+            "ghcr.io/devcontainers/features/common-utils:2",
             "./utils",
             "./patch-node",
-            "ghcr.nju.edu.cn/devcontainers/features/node:2",
+            "ghcr.io/devcontainers/features/node:2",
             "./pnpm",
             "./agent-skills"
         ]

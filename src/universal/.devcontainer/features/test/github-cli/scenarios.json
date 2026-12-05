@@ -6,7 +6,7 @@
         // common-utils:2 provides curl/wget for installation and git for post-create.
         "features": {
             "apt-source": {},
-            "ghcr.nju.edu.cn/devcontainers/features/common-utils:2": {},
+            "ghcr.io/devcontainers/features/common-utils:2": {},
             "utils": {},
             "github-cli": {
                 "githubMirror": "https://gh.hihsl.cn/"
@@ -15,7 +15,7 @@
         // Keep apt-source before common-utils:2.
         "overrideFeatureInstallOrder": [
             "./apt-source",
-            "ghcr.nju.edu.cn/devcontainers/features/common-utils:2",
+            "ghcr.io/devcontainers/features/common-utils:2",
             "./utils",
             "./github-cli"
         ]

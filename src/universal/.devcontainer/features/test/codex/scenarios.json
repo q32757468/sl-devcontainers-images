@@ -6,7 +6,7 @@
         "features": {
             "utils": {},
             "patch-node": {},
-            "ghcr.nju.edu.cn/devcontainers/features/node:2": {
+            "ghcr.io/devcontainers/features/node:2": {
                 "version": "24",
                 "pnpmVersion": "none",
                 "nodeGypDependencies": false
@@ -19,7 +19,7 @@
         "overrideFeatureInstallOrder": [
             "./utils",
             "./patch-node",
-            "ghcr.nju.edu.cn/devcontainers/features/node:2",
+            "ghcr.io/devcontainers/features/node:2",
             "./pnpm",
             "./codex"
         ]

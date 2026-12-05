@@ -4,7 +4,7 @@
         "remoteUser": "ubuntu",
         // Intentionally independent: the Python Feature installs the prerequisites.
         "features": {
-            "ghcr.nju.edu.cn/devcontainers/features/python:1": {
+            "ghcr.io/devcontainers/features/python:1": {
                 "version": "os-provided",
                 "useOryxIfAvailable": "false",
                 "installTools": false
@@ -15,7 +15,7 @@
             }
         },
         "overrideFeatureInstallOrder": [
-            "ghcr.nju.edu.cn/devcontainers/features/python:1",
+            "ghcr.io/devcontainers/features/python:1",
             "./utils",
             "./uv"
         ]

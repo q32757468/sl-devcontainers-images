@@ -6,14 +6,14 @@
         // common-utils:2 provides curl to bootstrap rustup.
         "features": {
             "apt-source": {},
-            "ghcr.nju.edu.cn/devcontainers/features/common-utils:2": {},
+            "ghcr.io/devcontainers/features/common-utils:2": {},
             "utils": {},
             "rust": {}
         },
         // Keep apt-source before common-utils:2.
         "overrideFeatureInstallOrder": [
             "./apt-source",
-            "ghcr.nju.edu.cn/devcontainers/features/common-utils:2",
+            "ghcr.io/devcontainers/features/common-utils:2",
             "./utils",
             "./rust"
         ]
