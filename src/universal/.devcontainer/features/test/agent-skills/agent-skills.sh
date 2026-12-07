@@ -16,5 +16,6 @@ check "agent-browser-offline-page" bash -c '
     agent-browser get title | grep -Fx "Agent Browser Test"
 '
 check "agent-browser-skill" test -d "${HOME}/.agents/skills/agent-browser"
+check "host-browser-connect-skill" test -d "${HOME}/.agents/skills/host-browser-connect"
 
 reportResults

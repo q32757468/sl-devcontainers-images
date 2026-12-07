@@ -43,4 +43,9 @@ run_as_remote_user pnpx -y skills add https://github.com/vercel-labs/agent-brows
     --skill agent-browser -y -g -a codex
 # End agent-browser skill installation.
 
+# Install the host-browser-connect skill from its directory in the skills repo.
+run_as_remote_user pnpx -y skills add \
+    https://github.com/q32757468/skills/tree/main/skills/host-browser-connect \
+    -y -g -a codex
+
 echo "Done!"
