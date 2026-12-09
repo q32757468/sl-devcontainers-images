@@ -70,6 +70,10 @@
         "./features/src/codex",
         "./features/src/vscode"
     ],
+    "containerEnv": {
+        // Use the Dev Container ID to isolate Herdr sessions in the shared sl-config volume.
+        "HERDR_SESSION": "${devcontainerId}"
+    },
     "remoteUser": "${localEnv:LOGNAME}",
     "containerUser": "${localEnv:LOGNAME}",
     "mounts": [
