@@ -17,5 +17,6 @@ check "agent-browser-offline-page" bash -c '
 '
 check "agent-browser-skill" test -d "${HOME}/.agents/skills/agent-browser"
 check "host-browser-connect-skill" test -d "${HOME}/.agents/skills/host-browser-connect"
+check "pi-tools-mcp-skill" test -d "${HOME}/.agents/skills/pi-tools-mcp"
 
 reportResults

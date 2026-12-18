@@ -48,4 +48,9 @@ run_as_remote_user pnpx -y skills add \
     https://github.com/q32757468/skills/tree/main/skills/host-browser-connect \
     -y -g -a codex
 
+# Install the pi-tools-mcp skill from its directory in the repository.
+run_as_remote_user pnpx -y skills add \
+    https://github.com/q32757468/pi-tools-mcp/tree/main/skills/pi-tools-mcp \
+    -y -g -a codex
+
 echo "Done!"
