@@ -5,8 +5,20 @@ PORT_ALLOCATOR_URL="${MCP_PORT_ALLOCATOR_URL:-http://host.docker.internal:16001/
 ROUTE_PROXY_URL="${MCP_ROUTE_PROXY_URL:-http://host.docker.internal:16002}"
 TARGET_ID="${MCP_TARGET_ID:-${DEVCONTAINER_NAME:-$(hostname)}}"
 
-if pgrep -f -- '[p]i-tools-mcp.*--http' >/dev/null 2>&1; then
-    echo "(*) pi-tools-mcp is already running; skipping."
+if RUNNING_PROCESSES="$(pgrep -af -- '[p]i-tools-mcp.*--http' 2>/dev/null)"; then
+    RUNNING_PORT=""
+    while IFS= read -r running_process; do
+        if [[ "${running_process}" =~ --port([[:space:]]+|=)([0-9]+) ]]; then
+            RUNNING_PORT="${BASH_REMATCH[2]}"
+            break
+        fi
+    done <<<"${RUNNING_PROCESSES}"
+
+    if [[ -n "${RUNNING_PORT}" ]]; then
+        echo "(*) pi-tools-mcp is already running at http://127.0.0.1:${RUNNING_PORT}; skipping."
+    else
+        echo "(*) pi-tools-mcp is already running; skipping."
+    fi
     exit 0
 fi
 

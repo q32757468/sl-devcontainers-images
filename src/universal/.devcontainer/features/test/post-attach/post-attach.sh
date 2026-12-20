@@ -181,6 +181,9 @@ else
     cat "${work_dir}/post-attach-rerun.log" >&2
 fi
 check "post-attach-rerun" test "${rerun_status}" -eq 0
+check "already-running-skip-message" grep -Fxq \
+    "(*) pi-tools-mcp is already running at http://127.0.0.1:${mcp_port}; skipping." \
+    "${work_dir}/post-attach-rerun.log"
 check "already-running-skipped" node -e '
 const [stateUrl] = process.argv.slice(1);
 fetch(stateUrl)
