@@ -34,6 +34,7 @@ check "uv" uv --version
 check "rustc" rustc --version
 check "cargo" cargo --version
 check "rustup" rustup --version
+check "post-attach-script" test -x /usr/local/share/devcontainer-features/post-attach/post-attach.sh
 
 # ------------------------------------------------------------------
 # Cross-feature and final image integration checks

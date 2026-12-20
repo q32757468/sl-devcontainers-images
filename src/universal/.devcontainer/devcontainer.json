@@ -48,7 +48,8 @@
         "./features/src/codex": {
             "cacheBuster": "1.5"
         },
-        "./features/src/vscode": "latest"
+        "./features/src/vscode": "latest",
+        "./features/src/post-attach": "latest"
     },
     "overrideFeatureInstallOrder": [
         "./features/src/apt-source",
@@ -68,11 +69,13 @@
         "./features/src/magpie",
         "./features/src/antigravity",
         "./features/src/codex",
-        "./features/src/vscode"
+        "./features/src/vscode",
+        "./features/src/post-attach"
     ],
     "containerEnv": {
         // Use the Dev Container ID to isolate Herdr sessions in the shared sl-config volume.
-        "HERDR_SESSION": "${devcontainerId}"
+        "HERDR_SESSION": "${devcontainerId}",
+        "DEVCONTAINER_NAME": "${localWorkspaceFolderBasename}"
     },
     "remoteUser": "${localEnv:LOGNAME}",
     "containerUser": "${localEnv:LOGNAME}",

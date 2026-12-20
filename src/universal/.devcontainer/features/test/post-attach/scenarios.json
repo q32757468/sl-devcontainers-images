@@ -1,0 +1,29 @@
+{
+    "post-attach": {
+        "image": "ubuntu:noble",
+        "remoteUser": "ubuntu",
+        "containerEnv": {
+            "DEVCONTAINER_NAME": "post-attach-test",
+            "MCP_PORT_ALLOCATOR_URL": "http://127.0.0.1:18999/port",
+            "MCP_ROUTE_PROXY_URL": "http://127.0.0.1:18999"
+        },
+        "features": {
+            "utils": {},
+            "patch-node": {},
+            "ghcr.io/devcontainers/features/node:2": {
+                "version": "24",
+                "pnpmVersion": "none",
+                "nodeGypDependencies": false
+            },
+            "pnpm": {},
+            "post-attach": {}
+        },
+        "overrideFeatureInstallOrder": [
+            "./utils",
+            "./patch-node",
+            "ghcr.io/devcontainers/features/node:2",
+            "./pnpm",
+            "./post-attach"
+        ]
+    }
+}

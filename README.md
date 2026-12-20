@@ -12,6 +12,7 @@
   - Tauri 应用构建所需的系统依赖
   - pnpm 和 uv
   - OpenAI Codex、Magpie、agent-browser 及对应技能
+  - 最后的 `post-attach` Feature，用于在容器 attach 后执行启动脚本并注册 `pi-tools-mcp`
 - 配置 npm、pnpm、pip 和 Cargo 镜像，加快依赖下载
 - 提供 VS Code 常用扩展配置
 - 使用 `sl-config` 和 `sl-cache` 两个共享卷分别持久化用户配置与缓存
@@ -105,6 +106,16 @@ pnpm test:features
 pnpm run build:universal
 pnpm run test:universal
 ```
+
+### post-attach 启动脚本
+
+`post-attach` Feature 位于 `src/universal/.devcontainer/features/src/post-attach/`，在 Feature 安装顺序中排在最后。容器每次 attach 时执行 `post-attach.sh`，如果 `pi-tools-mcp` 已在运行则直接跳过；否则会：
+
+1. 请求 `http://host.docker.internal:16001/port` 获取可用端口。
+2. 在容器内通过 `pnpx` 启动 `pi-tools-mcp` HTTP 服务并监听该端口。
+3. 调用 `mcp-route-proxy` 的 `POST /api/targets` 接口注册服务，target id 优先使用 `MCP_TARGET_ID`，否则使用 `DEVCONTAINER_NAME`（universal 配置中默认取 `${localWorkspaceFolderBasename}`）。
+
+可通过 `MCP_PORT_ALLOCATOR_URL` 和 `MCP_ROUTE_PROXY_URL` 覆盖宿主机服务地址，运行日志位于 `/tmp/pi-tools-mcp.log`。
 
 ## 注意事项
 
