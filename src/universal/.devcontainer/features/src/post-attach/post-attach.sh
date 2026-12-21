@@ -32,6 +32,6 @@ PORT="$(node -pe 'JSON.parse(require("fs").readFileSync(0, "utf8")).port' <<<"${
 setsid --fork pnpx -y pi-tools-mcp --http --host 0.0.0.0 --port "${PORT}" \
     </dev/null >/tmp/pi-tools-mcp.log 2>&1
 
-curl -fsS -X POST "${ROUTE_PROXY_URL}/api/targets" \
+curl -sS --fail-with-body -X POST "${ROUTE_PROXY_URL}/api/targets" \
     -H 'Content-Type: application/json' \
     -d "{\"id\":\"${TARGET_ID}\",\"url\":\"http://127.0.0.1:${PORT}/mcp\"}"

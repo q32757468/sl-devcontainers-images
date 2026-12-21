@@ -47,7 +47,7 @@ function sendJson(response, status, payload) {
 }
 
 const mcpPort = await getFreePort();
-const state = { target: null, allocatorRequests: 0, targetRequests: 0 };
+const state = { target: null, conflictError: null, allocatorRequests: 0, targetRequests: 0 };
 
 const allocatorServer = http.createServer((request, response) => {
     if (request.method === "GET" && request.url === "/port") {
@@ -59,6 +59,11 @@ const allocatorServer = http.createServer((request, response) => {
 });
 
 const proxyServer = http.createServer((request, response) => {
+    if (request.method === "POST" && request.url === "/__mock/conflict") {
+        state.conflictError = `Target url "http://127.0.0.1:${mcpPort}/mcp" is already used by target "stale-container".`;
+        sendJson(response, 200, { conflictError: state.conflictError });
+        return;
+    }
     if (request.method === "POST" && request.url === "/api/targets") {
         let body = "";
         request.setEncoding("utf8");
@@ -67,6 +72,10 @@ const proxyServer = http.createServer((request, response) => {
         });
         request.on("end", () => {
             state.targetRequests += 1;
+            if (state.conflictError) {
+                sendJson(response, 409, { error: state.conflictError });
+                return;
+            }
             state.target = JSON.parse(body);
             sendJson(response, 201, state.target);
         });
@@ -199,5 +208,42 @@ fetch(stateUrl)
         process.exit(1);
     });
 ' "${proxy_url}/state"
+
+pkill -f -- '[p]i-tools-mcp.*--http' 2>/dev/null || true
+for _ in $(seq 1 50); do
+    if ! pgrep -f -- '[p]i-tools-mcp.*--http' >/dev/null 2>&1; then
+        break
+    fi
+    sleep 0.1
+done
+
+curl -fsS -X POST "${proxy_url}/__mock/conflict" >/dev/null
+
+if MCP_PORT_ALLOCATOR_URL="${allocator_url}" \
+    MCP_ROUTE_PROXY_URL="${proxy_url}" \
+    /usr/local/share/devcontainer-features/post-attach/post-attach.sh >"${work_dir}/post-attach-conflict.log" 2>&1; then
+    conflict_status=0
+else
+    conflict_status=$?
+fi
+check "conflict-registration-failed" test "${conflict_status}" -eq 22
+check "conflict-error-message" grep -Fq \
+    "Target url \\\"http://127.0.0.1:${mcp_port}/mcp\\\" is already used by target \\\"stale-container\\\"." \
+    "${work_dir}/post-attach-conflict.log"
+check "conflict-no-target-change" node -e '
+const [stateUrl, targetId] = process.argv.slice(1);
+fetch(stateUrl)
+    .then((response) => response.json())
+    .then((state) => {
+        if (state.target?.id !== targetId || state.targetRequests !== 2) {
+            console.error(JSON.stringify(state));
+            process.exit(1);
+        }
+    })
+    .catch((error) => {
+        console.error(error);
+        process.exit(1);
+    });
+' "${proxy_url}/state" "post-attach-test"
 
 reportResults
