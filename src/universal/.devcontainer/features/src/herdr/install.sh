@@ -19,7 +19,7 @@ run_as_remote_user "${INSTALL_DIR}/herdr" --version >/dev/null
 
 # Explicitly target Codex so the installer only writes to the shared
 # ~/.agents/skills directory instead of reusing another previously selected
-# agent-specific directory. Claude Code links the shared directory at runtime.
+# agent-specific directory.
 run_as_remote_user pnpx -y skills add herdrdev/herdr --skill herdr -y -g -a codex
 
 echo "Done!"
