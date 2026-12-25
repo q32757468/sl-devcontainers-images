@@ -1,0 +1,13 @@
+{
+    "id": "fs-mcp",
+    "version": "1.0.0",
+    "name": "Filesystem MCP",
+    "description": "Start filesystem MCP services when the container starts.",
+    "installsAfter": [
+        "./utils",
+        "./pnpm"
+    ],
+    "postStartCommand": [
+        "/usr/local/share/devcontainer-features/fs-mcp/post-start.sh"
+    ]
+}

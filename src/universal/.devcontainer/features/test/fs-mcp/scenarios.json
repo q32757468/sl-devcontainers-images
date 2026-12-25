@@ -1,9 +1,9 @@
 {
-    "post-attach": {
+    "fs-mcp": {
         "image": "ubuntu:noble",
         "remoteUser": "ubuntu",
         "containerEnv": {
-            "DEVCONTAINER_NAME": "post-attach-test",
+            "DEVCONTAINER_NAME": "fs-mcp-test",
             "MCP_PORT_ALLOCATOR_URL": "http://127.0.0.1:18999/port",
             "MCP_ROUTE_PROXY_URL": "http://127.0.0.1:18999"
         },
@@ -16,14 +16,14 @@
                 "nodeGypDependencies": false
             },
             "pnpm": {},
-            "post-attach": {}
+            "fs-mcp": {}
         },
         "overrideFeatureInstallOrder": [
             "./utils",
             "./patch-node",
             "ghcr.io/devcontainers/features/node:2",
             "./pnpm",
-            "./post-attach"
+            "./fs-mcp"
         ]
     }
 }

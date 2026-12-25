@@ -3,9 +3,6 @@
         "dockerfile": "./Dockerfile",
         "context": "."
     },
-    "appPort": [
-        "16120-16299"
-    ],
     "features": {
         "./features/src/apt-source": "latest",
         "ghcr.io/devcontainers/features/common-utils:2": {
@@ -52,7 +49,7 @@
             "cacheBuster": "1.5"
         },
         "./features/src/vscode": "latest",
-        "./features/src/post-attach": "latest"
+        "./features/src/fs-mcp": "latest"
     },
     "overrideFeatureInstallOrder": [
         "./features/src/apt-source",
@@ -73,7 +70,7 @@
         "./features/src/antigravity",
         "./features/src/codex",
         "./features/src/vscode",
-        "./features/src/post-attach"
+        "./features/src/fs-mcp"
     ],
     "containerEnv": {
         // Use the Dev Container ID to isolate Herdr sessions in the shared sl-config volume.

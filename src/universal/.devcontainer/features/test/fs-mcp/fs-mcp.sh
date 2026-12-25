@@ -47,7 +47,12 @@ function sendJson(response, status, payload) {
 }
 
 const mcpPort = await getFreePort();
-const state = { target: null, conflictError: null, allocatorRequests: 0, targetRequests: 0 };
+const state = {
+    target: null,
+    conflictError: null,
+    allocatorRequests: 0,
+    targetRequests: 0,
+};
 
 const allocatorServer = http.createServer((request, response) => {
     if (request.method === "GET" && request.url === "/port") {
@@ -124,18 +129,18 @@ allocator_url="$(node -p 'require(process.argv[1]).allocatorUrl' "${work_dir}/re
 proxy_url="$(node -p 'require(process.argv[1]).proxyUrl' "${work_dir}/ready.json")"
 mcp_port="$(node -p 'require(process.argv[1]).mcpPort' "${work_dir}/ready.json")"
 
-check "post-attach-script" test -x /usr/local/share/devcontainer-features/post-attach/post-attach.sh
+check "fs-mcp-script" test -x /usr/local/share/devcontainer-features/fs-mcp/post-start.sh
 check "automatic-start-skipped" bash -c '! pgrep -f "[p]i-tools-mcp.*--http" >/dev/null'
 
 if MCP_PORT_ALLOCATOR_URL="${allocator_url}" \
     MCP_ROUTE_PROXY_URL="${proxy_url}" \
-    /usr/local/share/devcontainer-features/post-attach/post-attach.sh >"${work_dir}/post-attach.log" 2>&1; then
+    /usr/local/share/devcontainer-features/fs-mcp/post-start.sh >"${work_dir}/fs-mcp.log" 2>&1; then
     run_status=0
 else
     run_status=$?
-    cat "${work_dir}/post-attach.log" >&2
+    cat "${work_dir}/fs-mcp.log" >&2
 fi
-check "post-attach-run" test "${run_status}" -eq 0
+check "fs-mcp-run" test "${run_status}" -eq 0
 check "mcp-route-proxy-target-registered" node -e '
 const [stateUrl, targetId, expectedUrl] = process.argv.slice(1);
 fetch(stateUrl)
@@ -150,7 +155,7 @@ fetch(stateUrl)
         console.error(error);
         process.exit(1);
     });
-' "${proxy_url}/state" "post-attach-test" "http://127.0.0.1:${mcp_port}/mcp"
+' "${proxy_url}/state" "fs-mcp-test" "http://127.0.0.1:${mcp_port}/mcp"
 check "pi-tools-mcp-health" bash -c '
     for _ in $(seq 1 120); do
         if node -e "
@@ -183,16 +188,16 @@ fetch(stateUrl)
 
 if MCP_PORT_ALLOCATOR_URL="${allocator_url}" \
     MCP_ROUTE_PROXY_URL="${proxy_url}" \
-    /usr/local/share/devcontainer-features/post-attach/post-attach.sh >"${work_dir}/post-attach-rerun.log" 2>&1; then
+    /usr/local/share/devcontainer-features/fs-mcp/post-start.sh >"${work_dir}/fs-mcp-rerun.log" 2>&1; then
     rerun_status=0
 else
     rerun_status=$?
-    cat "${work_dir}/post-attach-rerun.log" >&2
+    cat "${work_dir}/fs-mcp-rerun.log" >&2
 fi
-check "post-attach-rerun" test "${rerun_status}" -eq 0
+check "fs-mcp-rerun" test "${rerun_status}" -eq 0
 check "already-running-skip-message" grep -Fxq \
     "(*) pi-tools-mcp is already running at http://127.0.0.1:${mcp_port}; skipping." \
-    "${work_dir}/post-attach-rerun.log"
+    "${work_dir}/fs-mcp-rerun.log"
 check "already-running-skipped" node -e '
 const [stateUrl] = process.argv.slice(1);
 fetch(stateUrl)
@@ -221,7 +226,7 @@ curl -fsS -X POST "${proxy_url}/__mock/conflict" >/dev/null
 
 if MCP_PORT_ALLOCATOR_URL="${allocator_url}" \
     MCP_ROUTE_PROXY_URL="${proxy_url}" \
-    /usr/local/share/devcontainer-features/post-attach/post-attach.sh >"${work_dir}/post-attach-conflict.log" 2>&1; then
+    /usr/local/share/devcontainer-features/fs-mcp/post-start.sh >"${work_dir}/fs-mcp-conflict.log" 2>&1; then
     conflict_status=0
 else
     conflict_status=$?
@@ -229,7 +234,7 @@ fi
 check "conflict-registration-failed" test "${conflict_status}" -eq 22
 check "conflict-error-message" grep -Fq \
     "Target url \\\"http://127.0.0.1:${mcp_port}/mcp\\\" is already used by target \\\"stale-container\\\"." \
-    "${work_dir}/post-attach-conflict.log"
+    "${work_dir}/fs-mcp-conflict.log"
 check "conflict-no-target-change" node -e '
 const [stateUrl, targetId] = process.argv.slice(1);
 fetch(stateUrl)
@@ -244,6 +249,6 @@ fetch(stateUrl)
         console.error(error);
         process.exit(1);
     });
-' "${proxy_url}/state" "post-attach-test"
+' "${proxy_url}/state" "fs-mcp-test"
 
 reportResults

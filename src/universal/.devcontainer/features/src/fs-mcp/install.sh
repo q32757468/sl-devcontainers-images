@@ -3,8 +3,8 @@ set -euo pipefail
 
 source /usr/local/share/devcontainer-features/utils/utils.sh
 
-echo "(*) Installing post-attach scripts..."
+echo "(*) Installing fs-mcp startup script..."
 
-install_lifecycle_script post-attach post-attach
+install_lifecycle_script fs-mcp post-start
 
 echo "Done!"
