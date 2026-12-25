@@ -3,6 +3,9 @@
         "dockerfile": "./Dockerfile",
         "context": "."
     },
+    "appPort": [
+        "16120-16299"
+    ],
     "features": {
         "./features/src/apt-source": "latest",
         "ghcr.io/devcontainers/features/common-utils:2": {
