@@ -48,11 +48,25 @@ volumes:
 
 ## Tauri configuration
 
-Start with the general configuration, then add this property to `devcontainer.json`:
+Start with the general configuration, then merge these additions into `devcontainer.json`:
 
-```json
+```jsonc
 {
-  "postCreateCommand": "sudo chown -R \"$(id -u):$(id -g)\" \"${containerWorkspaceFolder}/node_modules\""
+  "postCreateCommand": "sudo chown -R \"$(id -u):$(id -g)\" \"${containerWorkspaceFolder}/node_modules\"",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        // Windows 挂载盘不透传 inotify 事件，开启轮询以自动刷新 Git 状态
+        "remote.WSL.fileWatcher.polling": true,
+        // 排除构建产物和缓存目录，大幅降低轮询快照扫描开销
+        "files.watcherExclude": {
+          "**/target/**": true,
+          "**/dist/**": true,
+          "**/.pnpm-store/**": true
+        }
+      }
+    }
+  }
 }
 ```
 
