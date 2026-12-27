@@ -32,7 +32,7 @@
         "./features/src/pnpm": {
             "cacheBuster": "1"
         },
-        "./features/src/agent-skills": "latest",
+        "./features/src/chromium": "latest",
         "./features/src/github-cli": "latest",
         "./features/src/patch-node": "latest",
         "./features/src/patch-python": "latest",
@@ -48,6 +48,7 @@
         "./features/src/codex": {
             "cacheBuster": "1.5"
         },
+        "./features/src/agent-skills": "latest",
         "./features/src/vscode": "latest",
         "./features/src/fs-mcp": "latest"
     },
@@ -63,12 +64,13 @@
         "./features/src/rust",
         "./features/src/tauri-deps",
         "./features/src/pnpm",
-        "./features/src/agent-skills",
+        "./features/src/chromium",
         "./features/src/github-cli",
         "./features/src/herdr",
         "./features/src/magpie",
         "./features/src/antigravity",
         "./features/src/codex",
+        "./features/src/agent-skills",
         "./features/src/vscode",
         "./features/src/fs-mcp"
     ],

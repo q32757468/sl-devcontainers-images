@@ -1,0 +1,15 @@
+{
+    "id": "chromium",
+    "version": "1.0.0",
+    "name": "Chromium",
+    "options": {
+        "chromeDownloadBaseUrl": {
+            "type": "string",
+            "default": "https://cdn.npmmirror.com/binaries/chrome-for-testing",
+            "description": "Base URL used by Puppeteer to download Chrome for Testing."
+        }
+    },
+    "installsAfter": [
+        "./pnpm"
+    ]
+}
