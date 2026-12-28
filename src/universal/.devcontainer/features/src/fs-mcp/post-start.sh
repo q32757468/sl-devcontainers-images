@@ -5,7 +5,7 @@ ROUTE_PROXY_URL="${MCP_ROUTE_PROXY_URL:-http://host.docker.internal:16002}"
 TARGET_ID="${MCP_TARGET_ID:-${DEVCONTAINER_NAME:-$(hostname)}}"
 MCP_PORT=16100
 
-pi-tools-mcp --http --host 0.0.0.0 --port "${MCP_PORT}" --detach --log-file /tmp/pi-tools-mcp.log
+pi-tools-mcp --http --host 0.0.0.0 --port "${MCP_PORT}" --detach --log-file /tmp/pi-tools-mcp.log >/dev/null
 
 FRP_RESPONSE="$(neatfrp client -s host.docker.internal:16003 -p "${MCP_PORT}" --detach --json)"
 FRP_PORT="$(node -pe 'JSON.parse(require("fs").readFileSync(0, "utf8")).proxies[0].remotePort' <<<"${FRP_RESPONSE}")"
