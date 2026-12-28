@@ -4,7 +4,6 @@
         "remoteUser": "ubuntu",
         "containerEnv": {
             "DEVCONTAINER_NAME": "fs-mcp-test",
-            "MCP_PORT_ALLOCATOR_URL": "http://127.0.0.1:18999/port",
             "MCP_ROUTE_PROXY_URL": "http://127.0.0.1:18999"
         },
         "features": {

@@ -18,24 +18,10 @@ trap cleanup EXIT
 
 cat >"${work_dir}/mock.mjs" <<'EOF'
 import http from "node:http";
-import net from "node:net";
 import { writeFileSync } from "node:fs";
 
 const readyFile = process.argv[2];
-
-function listen(server) {
-    return new Promise((resolve) => {
-        server.listen(0, "127.0.0.1", () => resolve(server.address().port));
-    });
-}
-
-async function getFreePort() {
-    const server = net.createServer();
-    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-    const port = server.address().port;
-    await new Promise((resolve) => server.close(resolve));
-    return port;
-}
+const state = { target: null, targetRequests: 0 };
 
 function sendJson(response, status, payload) {
     const body = JSON.stringify(payload);
@@ -46,29 +32,7 @@ function sendJson(response, status, payload) {
     response.end(body);
 }
 
-const mcpPort = await getFreePort();
-const state = {
-    target: null,
-    conflictError: null,
-    allocatorRequests: 0,
-    targetRequests: 0,
-};
-
-const allocatorServer = http.createServer((request, response) => {
-    if (request.method === "GET" && request.url === "/port") {
-        state.allocatorRequests += 1;
-        sendJson(response, 200, { port: mcpPort });
-        return;
-    }
-    sendJson(response, 404, { error: "not found" });
-});
-
 const proxyServer = http.createServer((request, response) => {
-    if (request.method === "POST" && request.url === "/__mock/conflict") {
-        state.conflictError = `Target url "http://127.0.0.1:${mcpPort}/mcp" is already used by target "stale-container".`;
-        sendJson(response, 200, { conflictError: state.conflictError });
-        return;
-    }
     if (request.method === "POST" && request.url === "/api/targets") {
         let body = "";
         request.setEncoding("utf8");
@@ -77,10 +41,6 @@ const proxyServer = http.createServer((request, response) => {
         });
         request.on("end", () => {
             state.targetRequests += 1;
-            if (state.conflictError) {
-                sendJson(response, 409, { error: state.conflictError });
-                return;
-            }
             state.target = JSON.parse(body);
             sendJson(response, 201, state.target);
         });
@@ -93,20 +53,23 @@ const proxyServer = http.createServer((request, response) => {
     sendJson(response, 404, { error: "not found" });
 });
 
-const [allocatorPort, proxyPort] = await Promise.all([
-    listen(allocatorServer),
-    listen(proxyServer),
-]);
-
-writeFileSync(
-    readyFile,
-    JSON.stringify({
-        allocatorUrl: `http://127.0.0.1:${allocatorPort}/port`,
-        proxyUrl: `http://127.0.0.1:${proxyPort}`,
-        mcpPort,
-    }),
-);
+proxyServer.listen(0, "127.0.0.1", () => {
+    writeFileSync(
+        readyFile,
+        JSON.stringify({ proxyUrl: `http://127.0.0.1:${proxyServer.address().port}` }),
+    );
+});
 EOF
+
+mkdir -p "${work_dir}/bin"
+cat >"${work_dir}/bin/neatfrp" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >"${NEATFRP_TEST_ARGS_FILE}"
+cat <<'JSON'
+{"ok":true,"event":"ready","role":"client","proxies":[{"type":"tcp","localHost":"127.0.0.1","localPort":16100,"remotePort":26100}]}
+JSON
+EOF
+chmod +x "${work_dir}/bin/neatfrp"
 
 node "${work_dir}/mock.mjs" "${work_dir}/ready.json" >"${work_dir}/mock.log" 2>&1 &
 mock_pid=$!
@@ -125,15 +88,19 @@ if [[ ! -f "${work_dir}/ready.json" ]]; then
     exit 1
 fi
 
-allocator_url="$(node -p 'require(process.argv[1]).allocatorUrl' "${work_dir}/ready.json")"
 proxy_url="$(node -p 'require(process.argv[1]).proxyUrl' "${work_dir}/ready.json")"
-mcp_port="$(node -p 'require(process.argv[1]).mcpPort' "${work_dir}/ready.json")"
+mcp_port=16100
+frp_port=26100
 
 check "fs-mcp-script" test -x /usr/local/share/devcontainer-features/fs-mcp/post-start.sh
+check "pi-tools-mcp-installed" bash -c 'command -v pi-tools-mcp >/dev/null'
+check "neatfrp-installed" bash -c 'command -v neatfrp >/dev/null'
 check "automatic-start-skipped" bash -c '! pgrep -f "[p]i-tools-mcp.*--http" >/dev/null'
 
-if MCP_PORT_ALLOCATOR_URL="${allocator_url}" \
+if PATH="${work_dir}/bin:${PATH}" \
+    NEATFRP_TEST_ARGS_FILE="${work_dir}/neatfrp-args.log" \
     MCP_ROUTE_PROXY_URL="${proxy_url}" \
+    DEVCONTAINER_NAME="fs-mcp-test" \
     /usr/local/share/devcontainer-features/fs-mcp/post-start.sh >"${work_dir}/fs-mcp.log" 2>&1; then
     run_status=0
 else
@@ -141,6 +108,9 @@ else
     cat "${work_dir}/fs-mcp.log" >&2
 fi
 check "fs-mcp-run" test "${run_status}" -eq 0
+check "neatfrp-local-port-and-detach" grep -Fxq \
+    "client -s host.docker.internal:16003 -p ${mcp_port} --detach --json" \
+    "${work_dir}/neatfrp-args.log"
 check "mcp-route-proxy-target-registered" node -e '
 const [stateUrl, targetId, expectedUrl] = process.argv.slice(1);
 fetch(stateUrl)
@@ -155,7 +125,7 @@ fetch(stateUrl)
         console.error(error);
         process.exit(1);
     });
-' "${proxy_url}/state" "fs-mcp-test" "http://127.0.0.1:${mcp_port}/mcp"
+' "${proxy_url}/state" "fs-mcp-test" "http://127.0.0.1:${frp_port}/mcp"
 check "pi-tools-mcp-health" bash -c '
     for _ in $(seq 1 120); do
         if node -e "
@@ -170,12 +140,12 @@ check "pi-tools-mcp-health" bash -c '
     cat /tmp/pi-tools-mcp.log >&2
     exit 1
 ' _ "http://127.0.0.1:${mcp_port}/health"
-check "single-start-and-registration" node -e '
+check "single-target-registration" node -e '
 const [stateUrl] = process.argv.slice(1);
 fetch(stateUrl)
     .then((response) => response.json())
     .then((state) => {
-        if (state.allocatorRequests !== 1 || state.targetRequests !== 1) {
+        if (state.targetRequests !== 1) {
             console.error(JSON.stringify(state));
             process.exit(1);
         }
@@ -185,70 +155,5 @@ fetch(stateUrl)
         process.exit(1);
     });
 ' "${proxy_url}/state"
-
-if MCP_PORT_ALLOCATOR_URL="${allocator_url}" \
-    MCP_ROUTE_PROXY_URL="${proxy_url}" \
-    /usr/local/share/devcontainer-features/fs-mcp/post-start.sh >"${work_dir}/fs-mcp-rerun.log" 2>&1; then
-    rerun_status=0
-else
-    rerun_status=$?
-    cat "${work_dir}/fs-mcp-rerun.log" >&2
-fi
-check "fs-mcp-rerun" test "${rerun_status}" -eq 0
-check "already-running-skip-message" grep -Fxq \
-    "(*) pi-tools-mcp is already running at http://127.0.0.1:${mcp_port}; skipping." \
-    "${work_dir}/fs-mcp-rerun.log"
-check "already-running-skipped" node -e '
-const [stateUrl] = process.argv.slice(1);
-fetch(stateUrl)
-    .then((response) => response.json())
-    .then((state) => {
-        if (state.allocatorRequests !== 1 || state.targetRequests !== 1) {
-            console.error(JSON.stringify(state));
-            process.exit(1);
-        }
-    })
-    .catch((error) => {
-        console.error(error);
-        process.exit(1);
-    });
-' "${proxy_url}/state"
-
-pkill -f -- '[p]i-tools-mcp.*--http' 2>/dev/null || true
-for _ in $(seq 1 50); do
-    if ! pgrep -f -- '[p]i-tools-mcp.*--http' >/dev/null 2>&1; then
-        break
-    fi
-    sleep 0.1
-done
-
-curl -fsS -X POST "${proxy_url}/__mock/conflict" >/dev/null
-
-if MCP_PORT_ALLOCATOR_URL="${allocator_url}" \
-    MCP_ROUTE_PROXY_URL="${proxy_url}" \
-    /usr/local/share/devcontainer-features/fs-mcp/post-start.sh >"${work_dir}/fs-mcp-conflict.log" 2>&1; then
-    conflict_status=0
-else
-    conflict_status=$?
-fi
-check "conflict-registration-failed" test "${conflict_status}" -eq 22
-check "conflict-error-message" grep -Fq \
-    "Target url \\\"http://127.0.0.1:${mcp_port}/mcp\\\" is already used by target \\\"stale-container\\\"." \
-    "${work_dir}/fs-mcp-conflict.log"
-check "conflict-no-target-change" node -e '
-const [stateUrl, targetId] = process.argv.slice(1);
-fetch(stateUrl)
-    .then((response) => response.json())
-    .then((state) => {
-        if (state.target?.id !== targetId || state.targetRequests !== 2) {
-            console.error(JSON.stringify(state));
-            process.exit(1);
-        }
-    })
-    .catch((error) => {
-        console.error(error);
-        process.exit(1);
-    });
-' "${proxy_url}/state" "fs-mcp-test"
 
 reportResults
