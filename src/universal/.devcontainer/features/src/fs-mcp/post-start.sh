@@ -11,6 +11,6 @@ setsid --fork pi-tools-mcp --http --host 0.0.0.0 --port "${MCP_PORT}" \
 FRP_RESPONSE="$(neatfrp client -s host.docker.internal:16003 -p "${MCP_PORT}" --detach --json)"
 FRP_PORT="$(node -pe 'JSON.parse(require("fs").readFileSync(0, "utf8")).proxies[0].remotePort' <<<"${FRP_RESPONSE}")"
 
-curl -sS --fail-with-body --output /dev/null -X POST "${ROUTE_PROXY_URL}/api/targets" \
+curl -sS --fail-with-body --output /tmp/fs-mcp-route-response.log -X POST "${ROUTE_PROXY_URL}/api/targets" \
     -H 'Content-Type: application/json' \
     -d "{\"id\":\"${TARGET_ID}\",\"url\":\"http://127.0.0.1:${FRP_PORT}/mcp\"}"
