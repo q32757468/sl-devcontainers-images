@@ -15,6 +15,7 @@
     ],
     "containerEnv": {
         "MAGPIE_ADDR": "127.0.0.1:3426",
+        "MAGPIE_NO_ACCOUNTS": "1",
         "PATH": "/usr/local/share/magpie/bin:${PATH}"
     },
     "onCreateCommand": [
