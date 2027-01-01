@@ -64,7 +64,7 @@ EOF
 mkdir -p "${work_dir}/bin"
 cat >"${work_dir}/bin/neatfrp" <<'EOF'
 #!/usr/bin/env bash
-printf '%s\n' "$*" >"${NEATFRP_TEST_ARGS_FILE}"
+printf '%s\n' "$*" >>"${NEATFRP_TEST_ARGS_FILE}"
 cat <<'JSON'
 {"ok":true,"event":"ready","role":"client","proxies":[{"type":"tcp","localHost":"127.0.0.1","localPort":16100,"remotePort":26100}]}
 JSON
@@ -97,6 +97,8 @@ check "pi-tools-mcp-installed" bash -c 'command -v pi-tools-mcp >/dev/null'
 check "neatfrp-installed" bash -c 'command -v neatfrp >/dev/null'
 check "automatic-start-skipped" bash -c '! pgrep -f "[p]i-tools-mcp.*--http" >/dev/null'
 
+rm -f -- "${work_dir}/neatfrp-args.log"
+
 if PATH="${work_dir}/bin:${PATH}" \
     NEATFRP_TEST_ARGS_FILE="${work_dir}/neatfrp-args.log" \
     MCP_ROUTE_PROXY_URL="${proxy_url}" \
@@ -108,6 +110,7 @@ else
     cat "${work_dir}/fs-mcp.log" >&2
 fi
 check "fs-mcp-run" test "${run_status}" -eq 0
+check "neatfrp-stop-previous-client" test "$(head -n 1 "${work_dir}/neatfrp-args.log")" = "stop --role client"
 check "neatfrp-local-port-and-detach" grep -Fxq \
     "client -s host.docker.internal:16003 -p ${mcp_port} --detach --json" \
     "${work_dir}/neatfrp-args.log"
