@@ -18,9 +18,9 @@ if [[ ! -f "${MAGPIE_SETTINGS_FILE}" ]]; then
 EOF
 fi
 
-if ! "${MAGPIE_BIN}" provider host >/dev/null 2>&1; then
-    "${MAGPIE_BIN}" provider add remote-magpie \
-        sk-magpie-key-336d106eb6cdf0e0878fde752526e691077ad1775d64b7ef \
-        url=http://host.docker.internal:3425 \
-        id=host
+if ! "${MAGPIE_BIN}" provider OpenWrt >/dev/null 2>&1; then
+    "${MAGPIE_BIN}" provider add OpenWrt \
+        sk-magpie-key-66836c60d53040eb3d7dcd842b3989110b77d0ea8a508b67 \
+        url=http://http://192.168.31.63:3425 \
+        id=openwrt
 fi
