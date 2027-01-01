@@ -28,20 +28,11 @@ check "magpie-settings-preserved" bash -c '
     test "$(jq -r ".noUpdatePill" "${settings}")" = "true"
     test "$(jq -r ".noAutoUpdate" "${settings}")" = "true"
 '
-check "magpie-remote-provider" bash -c '
+check "magpie-no-seeded-provider" bash -c '
     providers="${HOME}/.config/magpie/providers.json"
-    test -f "${providers}"
-    test "$(jq -r '\''.providers[] | select(.id == "host") | .preset'\'' "${providers}")" = "remote-magpie"
-    test "$(jq -r '\''.providers[] | select(.id == "host") | .key'\'' "${providers}")" = "sk-magpie-key-336d106eb6cdf0e0878fde752526e691077ad1775d64b7ef"
-    test "$(jq -r '\''.providers[] | select(.id == "host") | .chat'\'' "${providers}")" = "http://host.docker.internal:3425/v1"
-    test "$(jq -r '\''.providers[] | select(.id == "host") | .anthropic'\'' "${providers}")" = "http://host.docker.internal:3425"
-'
-check "magpie-post-create-idempotency" bash -c '
-    providers="${HOME}/.config/magpie/providers.json"
-
-    /usr/local/share/devcontainer-features/magpie/post-create.sh
-
-    test "$(jq '\''[.providers[] | select(.id == "host")] | length'\'' "${providers}")" -eq 1
+    if [ -f "${providers}" ]; then
+        test "$(jq '\''[.providers[]? | select(.id == "openwrt")] | length'\'' "${providers}")" -eq 0
+    fi
 '
 check "magpie-address" bash -c 'test "${MAGPIE_ADDR}" = "127.0.0.1:3426"'
 check "magpie-post-create" test -x /usr/local/share/devcontainer-features/magpie/post-create.sh

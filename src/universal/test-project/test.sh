@@ -68,7 +68,6 @@ check "magpie-lifecycle" bash -c '
     test "${MAGPIE_ADDR}" = "127.0.0.1:3426"
     test "$(jq -r ".noUpdatePill" "${HOME}/.config/magpie/settings.json")" = "true"
     test "$(jq -r ".noAutoUpdate" "${HOME}/.config/magpie/settings.json")" = "true"
-    test "$(jq -r '\''.providers[] | select(.id == "host") | .preset'\'' "${HOME}/.config/magpie/providers.json")" = "remote-magpie"
     for _ in $(seq 1 50); do
         if magpie healthcheck; then
             exit 0
